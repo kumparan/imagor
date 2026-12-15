@@ -50,17 +50,17 @@ jobs:
       AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
 
   # Step 3: Update Vault - Update vault secrets via helper service
-  update-vault:
-    name: Update Vault
-    needs: [prepare, build]
-    if: needs.prepare.outputs.should_deploy == 'true'
-    uses: kumparan/workflow-templates/.github/workflows/update-vault.yml@master
-    with:
-      service_name: ${{ needs.prepare.outputs.service_name }}
-      build_tag: ${{ needs.prepare.outputs.build_tag }}
-      environment: ${{ needs.prepare.outputs.environment }}
-    secrets:
-      VAULT_UPDATE_TOKEN: ${{ secrets.VAULT_UPDATE_TOKEN }}
+#  update-vault:
+#    name: Update Vault
+#    needs: [prepare, build]
+#    if: needs.prepare.outputs.should_deploy == 'true'
+#    uses: kumparan/workflow-templates/.github/workflows/update-vault.yml@master
+#    with:
+#      service_name: ${{ needs.prepare.outputs.service_name }}
+#      build_tag: ${{ needs.prepare.outputs.build_tag }}
+#      environment: ${{ needs.prepare.outputs.environment }}
+#    secrets:
+#      VAULT_UPDATE_TOKEN: ${{ secrets.VAULT_UPDATE_TOKEN }}
 
   # Step 4: Deploy - Deploy to ArgoCD or Spinnaker
   deploy:
