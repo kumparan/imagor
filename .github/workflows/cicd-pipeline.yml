@@ -49,23 +49,10 @@ jobs:
       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
       AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
 
-  # Step 3: Update Vault - Update vault secrets via helper service
-  update-vault:
-    name: Update Vault
-    needs: [prepare, build]
-    if: needs.prepare.outputs.should_deploy == 'true'
-    uses: kumparan/workflow-templates/.github/workflows/update-vault.yml@master
-    with:
-      service_name: ${{ needs.prepare.outputs.service_name }}
-      build_tag: ${{ needs.prepare.outputs.build_tag }}
-      environment: ${{ needs.prepare.outputs.environment }}
-    secrets:
-      VAULT_UPDATE_TOKEN: ${{ secrets.VAULT_UPDATE_TOKEN }}
-
-  # Step 4: Deploy - Deploy to ArgoCD or Spinnaker
+  # Step 3: Deploy - Deploy to ArgoCD or Spinnaker
   deploy:
     name: Deploy
-    needs: [prepare, build, update-vault]
+    needs: [prepare, build]
     if: needs.prepare.outputs.should_deploy == 'true'
     uses: kumparan/workflow-templates/.github/workflows/deploy.yml@master
     with:
@@ -80,7 +67,7 @@ jobs:
       ARGOCD_PASSWORD: ${{ secrets.ARGOCD_PASSWORD }}
       VAULT_UPDATE_TOKEN: ${{ secrets.VAULT_UPDATE_TOKEN }}
 
-  # Step 5: Notify Success - Send Slack notification on success
+  # Step 4: Notify Success - Send Slack notification on success
   notify-success:
     name: Notify Success
     needs: [prepare, deploy]
@@ -97,7 +84,7 @@ jobs:
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
-  # Step 6: Notify Failure - Send Slack notification on failure
+  # Step 5: Notify Failure - Send Slack notification on failure
   notify-failure:
     name: Notify Failure
     needs: [prepare, deploy]
@@ -114,7 +101,7 @@ jobs:
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
-  # Step 7: Clean Up - Delete non-production tags after successful deployment
+  # Step 6: Clean Up - Delete non-production tags after successful deployment
   clean-up-tag:
     name: Clean Up Tags
     needs: [prepare, deploy]
